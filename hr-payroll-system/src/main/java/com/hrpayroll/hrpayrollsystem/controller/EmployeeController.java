@@ -3,6 +3,8 @@ package com.hrpayroll.hrpayrollsystem.controller;
 
 import com.hrpayroll.hrpayrollsystem.entity.Employee;
 import com.hrpayroll.hrpayrollsystem.service.EmployeeService;
+import com.hrpayroll.hrpayrollsystem.dto.EmployeeCreateRequest;
+import java.util.Map;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -19,9 +21,10 @@ public class EmployeeController {
 
     // Add Employee
     @PostMapping
-    public Employee addEmployee(@RequestBody Employee employee) {
-        return employeeService.addEmployee(employee);
-    }
+public Map<String, Object> addEmployee(
+        @RequestBody EmployeeCreateRequest request) {
+    return employeeService.addEmployeeWithUser(request);
+}
 
     // View All Employees
     @GetMapping

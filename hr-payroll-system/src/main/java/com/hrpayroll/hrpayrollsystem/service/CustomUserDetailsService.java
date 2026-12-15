@@ -1,3 +1,4 @@
+
 package com.hrpayroll.hrpayrollsystem.service;
 
 import com.hrpayroll.hrpayrollsystem.entity.User;
@@ -18,15 +19,15 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email)
+    public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
 
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException(
-                        "User not found: " + email));
+                        "User not found: " + username));
 
         return org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail())
+                .withUsername(user.getUsername())
                 .password(user.getPasswordHash())
                 .roles(user.getUserRole().name())
                 .build();

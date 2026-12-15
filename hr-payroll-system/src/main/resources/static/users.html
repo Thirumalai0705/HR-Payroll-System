@@ -81,7 +81,11 @@
         }
 
         #message {
-            margin-top: 15px;
+    margin-top: 15px;
+    white-space: pre-line;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
         }
     </style>
 </head>
@@ -106,11 +110,7 @@
                    placeholder="Enter Username"
                    required>
 
-            <input type="password"
-                   id="password"
-                   placeholder="Enter Password (minimum 8 characters)"
-                   minlength="8"
-                   required>
+            
 
             <select id="role" required>
                 <option value="">Select Role</option>
@@ -176,7 +176,6 @@ document.getElementById("userForm").addEventListener("submit", async function(ev
     event.preventDefault();
 
     const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
     const role = document.getElementById("role").value;
     const employeeId = document.getElementById("employeeId").value;
 
@@ -190,23 +189,37 @@ document.getElementById("userForm").addEventListener("submit", async function(ev
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                username: username,
-                password: password,
-                role: role,
-                employeeId: employeeId
-            })
+    username: username,
+    role: role,
+    employeeId: employeeId
+})
         });
 
-        const result = await response.text();
+        const resultText = await response.text();
 
-        message.style.color = response.ok ? "#4ade80" : "#f87171";
-        message.textContent = result;
+let result;
 
-        if (response.ok) {
-            document.getElementById("userForm").reset();
-            document.getElementById("employeeId").disabled = false;
-            loadUsers();
-        }
+try {
+    result = JSON.parse(resultText);
+} catch {
+    result = { message: resultText };
+}
+
+message.style.color = response.ok ? "#4ade80" : "#f87171";
+
+if (response.ok) {
+    message.textContent =
+        "User created successfully!\n" +
+        "Username: " + result.username + "\n" +
+        "Role: " + result.role + "\n" +
+        "Temporary Password: " + result.temporaryPassword;
+
+    document.getElementById("userForm").reset();
+    document.getElementById("employeeId").disabled = false;
+    loadUsers();
+} else {
+    message.textContent = result.message;
+}
 
     } catch (error) {
         message.style.color = "#f87171";

@@ -129,6 +129,8 @@
 
         <label>Email</label>
         <input type="email" id="email" required>
+        <label>Login Username</label>
+<input type="text" id="username" required>
 
         <label>Phone</label>
         <input type="text" id="phone" required>
@@ -208,6 +210,7 @@ document.getElementById('newEmployeeForm').addEventListener('submit', function(e
     const employee = {
         employeeName: document.getElementById('employeeName').value,
         email: document.getElementById('email').value,
+        username: document.getElementById('username').value,
         phone: document.getElementById('phone').value,
         gender: document.getElementById('gender').value,
         departmentId: Number(document.getElementById('departmentId').value),
@@ -235,13 +238,21 @@ document.getElementById('newEmployeeForm').addEventListener('submit', function(e
         return response.json();
     })
     .then(data => {
-        alert(editingEmployeeId === null
-            ? 'Employee added successfully!'
-            : 'Employee updated successfully!');
 
-        editingEmployeeId = null;
-        location.reload();
-    })
+    if (editingEmployeeId === null) {
+        alert(
+            'Employee added successfully!\n\n' +
+            'Login Username: ' + data.username + '\n' +
+            'Temporary Password: ' + data.temporaryPassword +
+            '\n\nPlease save these login credentials securely.'
+        );
+    } else {
+        alert('Employee updated successfully!');
+    }
+
+    editingEmployeeId = null;
+    location.reload();
+})
     .catch(error => {
         alert('Error: Employee could not be saved. Check details.');
         console.error(error);

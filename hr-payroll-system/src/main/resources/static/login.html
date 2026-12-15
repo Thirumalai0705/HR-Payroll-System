@@ -84,9 +84,9 @@
         <div id="message"></div>
 
         <form action="/login" method="post">
-            <label>Email Address</label>
-            <input type="email" name="username"
-                   placeholder="Enter registered email" required>
+            <label>Username</label>
+<input type="text" name="username"
+       placeholder="Enter your username" required>
 
             <label>Password</label>
             <input type="password" name="password"
@@ -101,7 +101,7 @@
 
         if (params.has("error")) {
             document.getElementById("message").innerHTML =
-                '<p class="error">Invalid email or password!</p>';
+                '<p class="error">Invalid username or password!</p>';
         }
 
         if (params.has("logout")) {
