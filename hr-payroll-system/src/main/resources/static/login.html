@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Payroll - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f1020, #292a45);
+        }
+        .login-container {
+            width: 380px;
+            padding: 35px;
+            background: #1b1c30;
+            border-radius: 15px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+        }
+        h1 {
+            color: #c4b5fd;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #aaa;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        label {
+            display: block;
+            color: white;
+            margin-bottom: 8px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #383952;
+            border-radius: 7px;
+            background: #292a45;
+            color: white;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #8b5cf6;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #7c3aed;
+        }
+        .error {
+            color: #ff6b6b;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .success {
+            color: #4ade80;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>HR PAYROLL</h1>
+        <p class="subtitle">Employee Management System</p>
+
+        <div id="message"></div>
+
+        <form action="/login" method="post">
+            <label>Email Address</label>
+            <input type="email" name="username"
+                   placeholder="Enter registered email" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter password" required>
+
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.has("error")) {
+            document.getElementById("message").innerHTML =
+                '<p class="error">Invalid email or password!</p>';
+        }
+
+        if (params.has("logout")) {
+            document.getElementById("message").innerHTML =
+                '<p class="success">Logged out successfully!</p>';
+        }
+    </script>
+</body>
+</html>

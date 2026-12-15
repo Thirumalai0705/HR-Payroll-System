@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - HR Payroll</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #101126;
+            color: white;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #c4b5fd;
+        }
+
+        .card {
+            background: #1b1c35;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #292a45;
+            color: white;
+            border: 1px solid #444466;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 11px 18px;
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #7c3aed;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #383952;
+            text-align: left;
+        }
+
+        th {
+            background: #292a45;
+            color: #c4b5fd;
+        }
+
+        #message {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>User Management</h1>
+    <p>Create and manage HR, Manager and Employee accounts.</p>
+
+    <a href="/index.html" style="color:#c4b5fd;">Back to Dashboard</a>
+
+    <div class="card">
+
+        <h2>Create New User</h2>
+
+        <form id="userForm">
+
+            <input type="text"
+                   id="username"
+                   placeholder="Enter Username"
+                   required>
+
+            <input type="password"
+                   id="password"
+                   placeholder="Enter Password (minimum 8 characters)"
+                   minlength="8"
+                   required>
+
+            <select id="role" required>
+                <option value="">Select Role</option>
+                <option value="HR">HR</option>
+                <option value="Manager">Manager</option>
+                <option value="Employee">Employee</option>
+            </select>
+
+            <input type="number"
+                   id="employeeId"
+                   placeholder="Enter Employee ID (required for Manager and Employee)">
+
+            <button type="submit">Create User</button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Registered Users</h2>
+
+        <button onclick="loadUsers()">Refresh Users</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Employee ID</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="userTable">
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+document.getElementById("role").addEventListener("change", function() {
+    const employeeId = document.getElementById("employeeId");
+
+    employeeId.required =
+        this.value === "Employee" || this.value === "Manager";
+
+    employeeId.disabled = this.value === "HR";
+
+    if (this.value === "HR") {
+        employeeId.value = "";
+    }
+});
+
+document.getElementById("userForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const role = document.getElementById("role").value;
+    const employeeId = document.getElementById("employeeId").value;
+
+    const message = document.getElementById("message");
+
+    try {
+
+        const response = await fetch("/api/users", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password,
+                role: role,
+                employeeId: employeeId
+            })
+        });
+
+        const result = await response.text();
+
+        message.style.color = response.ok ? "#4ade80" : "#f87171";
+        message.textContent = result;
+
+        if (response.ok) {
+            document.getElementById("userForm").reset();
+            document.getElementById("employeeId").disabled = false;
+            loadUsers();
+        }
+
+    } catch (error) {
+        message.style.color = "#f87171";
+        message.textContent = "Unable to create user.";
+    }
+
+});
+
+async function loadUsers() {
+
+    const response = await fetch("/api/users");
+
+    if (!response.ok) {
+        document.getElementById("userTable").innerHTML =
+            "<tr><td colspan='5'>Unable to load users.</td></tr>";
+        return;
+    }
+
+    const users = await response.json();
+
+    const table = document.getElementById("userTable");
+
+    table.innerHTML = "";
+
+    users.forEach(user => {
+
+        const row = document.createElement("tr");
+
+        [user.userId, user.username, user.role, user.employeeId]
+            .forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+
+        const actionCell = document.createElement("td");
+
+        if (user.role !== "Admin") {
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete-btn";
+            deleteButton.onclick = () => deleteUser(user.userId);
+            actionCell.appendChild(deleteButton);
+        } else {
+            actionCell.textContent = "Protected";
+        }
+
+        row.appendChild(actionCell);
+        table.appendChild(row);
+
+    });
+
+}
+
+async function deleteUser(id) {
+
+    if (!confirm("Are you sure you want to delete this user?")) {
+        return;
+    }
+
+    const response = await fetch("/api/users/" + id, {
+        method: "DELETE"
+    });
+
+    const result = await response.text();
+
+    document.getElementById("message").textContent = result;
+
+    loadUsers();
+}
+
+loadUsers();
+
+</script>
+
+</body>
+</html>

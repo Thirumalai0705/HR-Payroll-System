@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Structure - HR Payroll</title>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #0f1020;
+        color: white;
+        padding: 30px;
+    }
+
+    h1 {
+        color: #a78bfa;
+        margin-bottom: 10px;
+    }
+
+    p {
+        color: #a1a1aa;
+        margin-bottom: 20px;
+    }
+
+    a {
+        color: #a78bfa;
+        text-decoration: none;
+    }
+
+    button {
+        background: #7c3aed;
+        color: white;
+        border: none;
+        padding: 10px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 5px;
+    }
+
+    button:hover {
+        background: #6d28d9;
+    }
+
+    #salaryForm {
+        background: #191a35;
+        padding: 25px;
+        margin-top: 20px;
+        margin-bottom: 25px;
+        border-radius: 12px;
+        max-width: 500px;
+        border: 1px solid #302d55;
+    }
+
+    h2 {
+        color: #c4b5fd;
+        margin: 20px 0;
+    }
+
+    label {
+        display: block;
+        margin-top: 12px;
+        color: #cbd5e1;
+    }
+
+    input {
+        width: 100%;
+        padding: 11px;
+        margin-top: 7px;
+        background: #292a45;
+        color: white;
+        border: 1px solid #555;
+        border-radius: 5px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: #191a35;
+    }
+
+    th, td {
+        padding: 13px;
+        border-bottom: 1px solid #343550;
+        text-align: left;
+    }
+
+    th {
+        background: #292a45;
+        color: #c4b5fd;
+    }
+
+    td {
+        color: #e2e8f0;
+    }
+</style>
+</head>
+<body>
+
+    <h1>Salary Structure Management</h1>
+    <p>Manage Employee Salary Details</p>
+
+    <a href="/index.html">Back to Dashboard</a>
+
+    <br><br>
+
+    <button id="addSalaryBtn">Add Salary Structure</button>
+
+    <div id="salaryForm" style="display:none;">
+
+        <h2 id="salaryFormTitle">Add Salary Structure</h2>
+
+        <form id="newSalaryForm">
+
+            <label>Employee ID</label>
+            <input type="number" id="employeeId" required>
+
+            <br><br>
+
+            <label>Basic Salary</label>
+            <input type="number" id="basicSalary" min="0" step="0.01" required>
+
+            <br><br>
+
+            <label>HRA</label>
+            <input type="number" id="hra" min="0" step="0.01">
+
+            <br><br>
+
+            <label>DA</label>
+            <input type="number" id="da" min="0" step="0.01">
+
+            <br><br>
+
+            <label>Other Allowances</label>
+            <input type="number" id="otherAllowances" min="0" step="0.01">
+
+            <br><br>
+
+            <label>Effective From</label>
+            <input type="date" id="effectiveFrom" required>
+
+            <br><br>
+
+            <button type="submit" id="saveSalaryBtn">Save Salary</button>
+
+        </form>
+    </div>
+
+    <h2>Employee Salary Structures</h2>
+
+    <table border="1" width="100%">
+        <thead>
+            <tr>
+                <th>Salary ID</th>
+                <th>Employee ID</th>
+                <th>Basic Salary</th>
+                <th>HRA</th>
+                <th>DA</th>
+                <th>Other Allowances</th>
+                <th>Gross Salary</th>
+                <th>Effective From</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="salaryTableBody">
+        </tbody>
+    </table>
+<script>
+
+let editingSalaryId = null;
+
+// Add Salary Button
+document.getElementById('addSalaryBtn').addEventListener('click', function() {
+
+    editingSalaryId = null;
+
+    document.getElementById('newSalaryForm').reset();
+
+    document.getElementById('salaryFormTitle').textContent = 'Add Salary Structure';
+
+    document.getElementById('saveSalaryBtn').textContent = 'Save Salary';
+
+    document.getElementById('salaryForm').style.display = 'block';
+
+});
+
+// Add and Update Salary
+document.getElementById('newSalaryForm').addEventListener('submit', function(event) {
+
+    event.preventDefault();
+
+    const salary = {
+        employeeId: Number(document.getElementById('employeeId').value),
+        basicSalary: Number(document.getElementById('basicSalary').value),
+        hra: Number(document.getElementById('hra').value || 0),
+        da: Number(document.getElementById('da').value || 0),
+        otherAllowances: Number(document.getElementById('otherAllowances').value || 0),
+        effectiveFrom: document.getElementById('effectiveFrom').value
+    };
+
+    const url = editingSalaryId === null
+        ? '/api/salary-structures'
+        : '/api/salary-structures/' + editingSalaryId;
+
+    const method = editingSalaryId === null ? 'POST' : 'PUT';
+
+    fetch(url, {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(salary)
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Unable to save salary');
+        }
+        return response.json();
+    })
+    .then(data => {
+
+        alert(editingSalaryId === null
+            ? 'Salary Structure added successfully!'
+            : 'Salary Structure updated successfully!');
+
+        editingSalaryId = null;
+
+        document.getElementById('salaryForm').style.display = 'none';
+
+        loadSalaryStructures();
+
+    })
+    .catch(error => {
+        alert('Unable to save Salary Structure');
+        console.error(error);
+    });
+
+});
+
+// Load All Salary Structures
+function loadSalaryStructures() {
+
+    fetch('/api/salary-structures')
+    .then(response => response.json())
+    .then(salaryList => {
+
+        const tableBody = document.getElementById('salaryTableBody');
+
+        tableBody.innerHTML = '';
+
+        salaryList.forEach(salary => {
+
+            const grossSalary =
+                Number(salary.basicSalary || 0) +
+                Number(salary.hra || 0) +
+                Number(salary.da || 0) +
+                Number(salary.otherAllowances || 0);
+
+            const row = document.createElement('tr');
+
+            row.innerHTML = `
+                <td>${salary.salaryId}</td>
+                <td>${salary.employeeId}</td>
+                <td>${salary.basicSalary}</td>
+                <td>${salary.hra || 0}</td>
+                <td>${salary.da || 0}</td>
+                <td>${salary.otherAllowances || 0}</td>
+                <td>${grossSalary.toFixed(2)}</td>
+                <td>${salary.effectiveFrom || ''}</td>
+                <td>
+                    <button onclick="editSalary(${salary.salaryId})">Edit</button>
+                    <button onclick="deleteSalary(${salary.salaryId})">Delete</button>
+                </td>
+            `;
+
+            tableBody.appendChild(row);
+
+        });
+
+    })
+    .catch(error => {
+        console.error('Error loading salary structures:', error);
+    });
+
+}
+
+// Edit Salary Structure
+function editSalary(id) {
+
+    fetch('/api/salary-structures/' + id)
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Salary not found');
+        }
+        return response.json();
+    })
+    .then(salary => {
+
+        editingSalaryId = salary.salaryId;
+
+        document.getElementById('employeeId').value = salary.employeeId;
+        document.getElementById('basicSalary').value = salary.basicSalary;
+        document.getElementById('hra').value = salary.hra || 0;
+        document.getElementById('da').value = salary.da || 0;
+        document.getElementById('otherAllowances').value = salary.otherAllowances || 0;
+        document.getElementById('effectiveFrom').value = salary.effectiveFrom;
+
+        document.getElementById('salaryFormTitle').textContent = 'Edit Salary Structure';
+
+        document.getElementById('saveSalaryBtn').textContent = 'Update Salary';
+
+        document.getElementById('salaryForm').style.display = 'block';
+
+    })
+    .catch(error => {
+        alert('Unable to load salary details');
+        console.error(error);
+    });
+
+}
+
+// Delete Salary Structure
+function deleteSalary(id) {
+
+    const confirmDelete = confirm('Are you sure you want to delete this Salary Structure?');
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    fetch('/api/salary-structures/' + id, {
+        method: 'DELETE'
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Unable to delete salary');
+        }
+        return response.text();
+    })
+    .then(message => {
+
+        alert('Salary Structure deleted successfully!');
+
+        loadSalaryStructures();
+
+    })
+    .catch(error => {
+        alert('Unable to delete Salary Structure');
+        console.error(error);
+    });
+
+}
+
+// Load records when page opens
+loadSalaryStructures();
+
+</script>
+</body>
+</html>

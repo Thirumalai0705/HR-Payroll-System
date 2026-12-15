@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Registration - HR Payroll</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101126;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .register-box {
+            width: 380px;
+            padding: 35px;
+            background: #1b1c35;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        h2 {
+            text-align: center;
+            color: #c4b5fd;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #444466;
+            border-radius: 6px;
+            background: #292a45;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 6px;
+            background: #8b5cf6;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #7c3aed;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-box">
+
+    <h2>Admin Registration</h2>
+
+    <form id="registerForm">
+
+        <input type="text"
+               id="username"
+               placeholder="Create Admin Username"
+               required>
+
+        <input type="password"
+               id="password"
+               placeholder="Create Password (minimum 8 characters)"
+               minlength="8"
+               required>
+
+        <input type="password"
+               id="confirmPassword"
+               placeholder="Confirm Password"
+               minlength="8"
+               required>
+
+        <button type="submit">Register Admin</button>
+
+    </form>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+document.getElementById("registerForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const message = document.getElementById("message");
+
+    if (password !== confirmPassword) {
+        message.style.color = "#f87171";
+        message.textContent = "Passwords do not match!";
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/auth/register-admin", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password,
+                confirmPassword: confirmPassword
+            })
+        });
+
+        const result = await response.text();
+
+        if (response.ok) {
+            message.style.color = "#4ade80";
+            message.textContent = result;
+
+            setTimeout(() => {
+                window.location.href = "/login.html";
+            }, 1500);
+
+        } else {
+            message.style.color = "#f87171";
+            message.textContent = result;
+        }
+
+    } catch (error) {
+        message.style.color = "#f87171";
+        message.textContent = "Registration failed. Please try again.";
+    }
+
+});
+</script>
+
+</body>
+</html>

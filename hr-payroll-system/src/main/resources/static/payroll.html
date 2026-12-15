@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Management - HR Payroll</title>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #0f1020;
+        color: white;
+        padding: 30px;
+    }
+
+    h1 {
+        color: #a78bfa;
+        margin-bottom: 10px;
+    }
+
+    p {
+        color: #cbd5e1;
+        margin-bottom: 20px;
+    }
+
+    a {
+        color: #a78bfa;
+        text-decoration: none;
+    }
+
+    button {
+        background: #7c3aed;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin: 4px;
+    }
+
+    button:hover {
+        background: #6d28d9;
+    }
+
+    input {
+        padding: 10px;
+        margin-top: 8px;
+        border-radius: 5px;
+        border: 1px solid #555;
+    }
+
+    table {
+        margin-top: 20px;
+        border-collapse: collapse;
+        background: #1b1c30;
+    }
+
+    th, td {
+        padding: 12px;
+        border: 1px solid #383952;
+        text-align: center;
+    }
+
+    th {
+        background: #292a45;
+        color: #c4b5fd;
+    }
+
+    h2 {
+        margin-top: 25px;
+        margin-bottom: 15px;
+    }
+</style>
+</head>
+<body>
+
+    <h1>Payroll Management</h1>
+    <p>Manage Employee Payroll and Salary Payments</p>
+
+    <a href="/index.html">Back to Dashboard</a>
+
+    <br><br>
+
+    <button id="calculatePayrollBtn">Calculate Payroll</button>
+
+    <div id="payrollForm" style="display:none;">
+
+        <h2>Calculate Employee Payroll</h2>
+
+        <form id="newPayrollForm">
+
+            <label>Employee ID</label>
+            <input type="number" id="employeeId" required>
+
+            <br><br>
+
+            <label>Payroll Month</label>
+            <input type="month" id="payrollMonth" required>
+
+            <br><br>
+
+            <label>Overtime Amount</label>
+            <input type="number" id="overtimeAmount" min="0" step="0.01" value="0">
+
+            <br><br>
+
+            <label>Deductions</label>
+            <input type="number" id="deductions" min="0" step="0.01" value="0">
+
+            <br><br>
+
+            <button type="submit">Calculate and Save</button>
+
+        </form>
+    </div>
+
+    <h2>Employee Payroll Records</h2>
+
+    <table border="1" width="100%">
+        <thead>
+            <tr>
+                <th>Payroll ID</th>
+                <th>Employee ID</th>
+                <th>Payroll Month</th>
+                <th>Basic Salary</th>
+                <th>Allowances</th>
+                <th>Overtime</th>
+                <th>Deductions</th>
+                <th>Net Salary</th>
+                <th>Approval</th>
+                <th>Payment</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="payrollTableBody">
+        </tbody>
+    </table>
+
+<script>
+
+let editingPayrollId = null;
+
+// Show and hide payroll form
+document.getElementById("calculatePayrollBtn").addEventListener("click", function() {
+    const form = document.getElementById("payrollForm");
+
+    form.style.display = form.style.display === "none" ? "block" : "none";
+});
+
+// Calculate Payroll
+document.getElementById("newPayrollForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const payroll = {
+        employeeId: Number(document.getElementById("employeeId").value),
+        payrollMonth: document.getElementById("payrollMonth").value,
+        overtimeAmount: Number(document.getElementById("overtimeAmount").value || 0),
+        deductions: Number(document.getElementById("deductions").value || 0)
+    };
+
+    try {
+        const response = await fetch("/api/payroll/calculate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payroll)
+        });
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        alert("Payroll calculated successfully!");
+
+        document.getElementById("newPayrollForm").reset();
+        document.getElementById("payrollForm").style.display = "none";
+
+        loadPayrolls();
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+});
+
+// Load Payroll Records
+async function loadPayrolls() {
+    try {
+        const response = await fetch("/api/payroll");
+
+        if (!response.ok) {
+            throw new Error("Unable to load payroll records");
+        }
+
+        const payrolls = await response.json();
+
+        const table = document.getElementById("payrollTableBody");
+        table.innerHTML = "";
+
+        payrolls.forEach(payroll => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${payroll.payrollId}</td>
+                <td>${payroll.employeeId}</td>
+                <td>${payroll.payrollMonth}</td>
+                <td>${payroll.basicSalary}</td>
+                <td>${payroll.allowances}</td>
+                <td>${payroll.overtimeAmount}</td>
+                <td>${payroll.deductions}</td>
+                <td>${payroll.netSalary}</td>
+                <td>${payroll.approvalStatus}</td>
+                <td>${payroll.paymentStatus}</td>
+                <td>
+                    <button onclick="approvePayroll(${payroll.payrollId})">Approve</button>
+                    <button onclick="rejectPayroll(${payroll.payrollId})">Reject</button>
+                    <button onclick="payPayroll(${payroll.payrollId})">Pay</button>
+                    <button onclick="downloadPayslip(${payroll.payrollId})">Payslip</button>
+                    <button onclick="deletePayroll(${payroll.payrollId})">Delete</button>
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// Approve Payroll
+async function approvePayroll(id) {
+    if (!confirm("Approve this payroll?")) return;
+
+    const response = await fetch(`/api/payroll/${id}/approve`, {
+        method: "PUT"
+    });
+
+    if (response.ok) {
+        alert("Payroll Approved!");
+        loadPayrolls();
+    } else {
+        alert("Approval failed: " + await response.text());
+    }
+}
+
+// Reject Payroll
+async function rejectPayroll(id) {
+    const remarks = prompt("Enter rejection remarks:");
+
+    if (remarks === null || remarks.trim() === "") return;
+
+    const response = await fetch(
+        `/api/payroll/${id}/reject?remarks=${encodeURIComponent(remarks)}`,
+        { method: "PUT" }
+    );
+
+    if (response.ok) {
+        alert("Payroll Rejected!");
+        loadPayrolls();
+    } else {
+        alert("Rejection failed: " + await response.text());
+    }
+}
+
+// Process Payment
+async function payPayroll(id) {
+    if (!confirm("Process payment for this payroll?")) return;
+
+    const response = await fetch(`/api/payroll/${id}/pay`, {
+        method: "PUT"
+    });
+
+    if (response.ok) {
+        alert("Payment completed!");
+        loadPayrolls();
+    } else {
+        alert("Payment failed: " + await response.text());
+    }
+}
+
+// Download Payslip
+function downloadPayslip(id) {
+    window.open(`/api/payroll/${id}/payslip`, "_blank");
+}
+
+// Delete Payroll
+async function deletePayroll(id) {
+    if (!confirm("Are you sure you want to delete this payroll?")) return;
+
+    const response = await fetch(`/api/payroll/${id}`, {
+        method: "DELETE"
+    });
+
+    if (response.ok) {
+        alert("Payroll deleted successfully!");
+        loadPayrolls();
+    } else {
+        alert("Delete failed: " + await response.text());
+    }
+}
+
+// Load records when page opens
+loadPayrolls();
+
+</script>
+</body>
+</html>

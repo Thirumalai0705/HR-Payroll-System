@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - HR Payroll</title>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #0f1020;
+        color: white;
+        padding: 30px;
+    }
+
+    h1 {
+        color: #a78bfa;
+        margin-bottom: 10px;
+    }
+
+    p {
+        color: #cbd5e1;
+        margin-bottom: 20px;
+    }
+
+    a {
+        color: #a78bfa;
+        text-decoration: none;
+    }
+
+    h2 {
+        margin-top: 25px;
+        margin-bottom: 15px;
+    }
+
+    button {
+        background: #7c3aed;
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        margin: 6px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #6d28d9;
+    }
+
+    #reportContent {
+        background: #1b1c30;
+        border: 1px solid #383952;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 15px;
+        min-height: 100px;
+    }
+    table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: #1b1c30;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #383952;
+    text-align: left;
+}
+
+th {
+    background: #292a45;
+    color: #c4b5fd;
+}
+
+td {
+    color: #e2e8f0;
+}
+</style>
+</head>
+<body>
+
+    <h1>Reports & Analytics</h1>
+    <p>View and analyze HR and Payroll information</p>
+
+    <a href="/index.html">Back to Dashboard</a>
+
+    <h2>Available Reports</h2>
+
+    <div>
+        <button onclick="loadEmployeeReport()">Employee Report</button>
+        <button onclick="loadDepartmentReport()">Department Report</button>
+        <button onclick="loadAttendanceReport()">Attendance Report</button>
+        <button onclick="loadLeaveReport()">Leave Report</button>
+        <button onclick="loadSalaryReport()">Salary Structure Report</button>
+        <button onclick="loadPayrollReport()">Payroll Report</button>
+    </div>
+
+    <h2 id="reportTitle">Report Details</h2>
+
+    <div id="reportContent">
+        Select a report to view details.
+    </div>
+<script>
+
+// Employee Report
+async function loadEmployeeReport() {
+    loadReport("/api/employees", "Employee Report");
+}
+
+// Department Report
+async function loadDepartmentReport() {
+    loadReport("/api/departments", "Department Report");
+}
+
+// Attendance Report
+async function loadAttendanceReport() {
+    loadReport("/api/attendance", "Attendance Report");
+}
+
+// Leave Report
+async function loadLeaveReport() {
+    loadReport("/api/leaves", "Leave Report");
+}
+
+// Salary Structure Report
+async function loadSalaryReport() {
+    loadReport("/api/salary-structures", "Salary Structure Report");
+}
+
+// Payroll Report
+async function loadPayrollReport() {
+    loadReport("/api/payroll", "Payroll Report");
+}
+
+// Common Report Function
+async function loadReport(apiUrl, title) {
+
+    document.getElementById("reportTitle").innerText = title;
+
+    const content = document.getElementById("reportContent");
+
+    content.innerHTML = "Loading report...";
+
+    try {
+
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) {
+            throw new Error("Unable to load report");
+        }
+
+        const data = await response.json();
+
+        let tableHTML = "";
+
+if (data.length > 0) {
+
+    const columns = Object.keys(data[0]);
+
+    tableHTML += "<table>";
+
+    tableHTML += "<thead><tr>";
+
+    columns.forEach(column => {
+        tableHTML += `<th>${column}</th>`;
+    });
+
+    tableHTML += "</tr></thead>";
+
+    tableHTML += "<tbody>";
+
+    data.forEach(record => {
+
+        tableHTML += "<tr>";
+
+        columns.forEach(column => {
+            tableHTML += `<td>${record[column] ?? "-"}</td>`;
+        });
+
+        tableHTML += "</tr>";
+
+    });
+
+    tableHTML += "</tbody></table>";
+
+} else {
+
+    tableHTML = "<p>No records found.</p>";
+
+}
+
+content.innerHTML = `
+    <h3>Total Records: ${data.length}</h3>
+    ${tableHTML}
+`;
+
+    } catch (error) {
+
+        content.innerHTML = error.message;
+
+    }
+}
+
+</script>
+</body>
+</html>

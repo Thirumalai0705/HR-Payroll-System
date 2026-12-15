@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR & Payroll Management System</title>
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #0f1020;
+        color: white;
+    }
+    .sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #191a35;
+    padding: 25px 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+.sidebar h2 {
+    color: #a78bfa;
+    margin-bottom: 35px;
+    font-size: 22px;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar li {
+    padding: 15px;
+    margin-bottom: 10px;
+    color: #cbd5e1;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.sidebar li:hover {
+    background: #39316b;
+    color: white;
+}
+.sidebar li a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+.main-content {
+    margin-left: 250px;
+    padding: 35px;
+    min-height: 100vh;
+}
+
+.main-content h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+    color: #ffffff;
+}
+
+.main-content p {
+    color: #a1a1aa;
+    margin-bottom: 30px;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.card {
+    background: #191a35;
+    padding: 28px;
+    border-radius: 15px;
+    border: 1px solid #302d55;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+.card h3 {
+    color: #a1a1aa;
+    font-size: 15px;
+    margin-bottom: 18px;
+}
+
+.card h2 {
+    color: #a78bfa;
+    font-size: 32px;
+}
+</style>
+</head>
+<body>
+
+    <div class="sidebar">
+    <h2>HR PAYROLL</h2>
+
+    <ul>
+        <li>Dashboard</li>
+        <li><a href="/employees.html">Employees</a></li>
+        <li><a href="/departments.html">Departments</a></li>
+        <li><a href="/attendance.html">Attendance</a></li>
+        <li><a href="/leaves.html">Leave Management</a></li>
+        <li><a href="/salary-structure.html">Salary Structure</a></li>
+        <li><a href="/payroll.html">Payroll Management</a></li>
+        <li><a href="/reports.html">Reports & Analytics</a></li>
+    </ul>
+    
+</div>
+
+<div class="main-content">
+
+    <h1>Dashboard</h1>
+    <p>Welcome to HR & Payroll Management System</p>
+    <div class="cards">
+
+    <div class="card">
+        <h3>Total Employees</h3>
+        <h2 id="totalEmployees">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Departments</h3>
+        <h2 id="totalDepartments">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Pending Leaves</h3>
+        <h2 id="pendingLeaves">0</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Payrolls</h3>
+        <h2 id="totalPayrolls">0</h2>
+    </div>
+    <div class="card">
+    <h3>Paid Payrolls</h3>
+    <h2 id="paidPayrolls">0</h2>
+</div>
+
+<div class="card">
+    <h3>Pending Payrolls</h3>
+    <h2 id="pendingPayrolls">0</h2>
+</div>
+
+</div>
+
+</div>
+<script>
+fetch('/api/dashboard/summary')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to load dashboard data');
+        }
+        return response.json();
+    })
+    .then(data => {
+        document.getElementById('totalEmployees').innerText = data.totalEmployees;
+        document.getElementById('totalDepartments').innerText = data.totalDepartments;
+        document.getElementById('pendingLeaves').innerText = data.pendingLeaves;
+        document.getElementById('totalPayrolls').innerText = data.totalPayrolls;
+        document.getElementById('paidPayrolls').innerText = data.paidPayrolls;
+        document.getElementById('pendingPayrolls').innerText = data.pendingPayrolls;
+    })
+    .catch(error => {
+        console.error('Dashboard Error:', error);
+    });
+</script>
+</body>
+</html>
