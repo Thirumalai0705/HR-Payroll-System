@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #173f70, #2563a6);
+            color: white;
+            padding: 28px 32px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #dbeafe;
+            font-size: 14px;
+        }
+
+        .content {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .top-bar h2 {
+            color: #173f70;
+            font-size: 21px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .add-btn, .back-btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            background: #2563a6;
+            color: white;
+        }
+
+        .back-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .add-btn:hover {
+            background: #173f70;
+        }
+
+        .back-btn:hover {
+            background: #cbd5e1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #173f70;
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .edit {
+            display: inline-block;
+            color: #2563a6;
+            background: #eff6ff;
+            padding: 7px 11px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .delete {
+            display: inline-block;
+            color: #dc2626;
+            background: #fef2f2;
+            padding: 7px 11px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header, .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Attendance Management</h1>
+        <p>Monitor employee attendance, check-in and check-out records.</p>
+    </div>
+
+    <div class="content">
+
+        <div class="top-bar">
+            <h2>Attendance Records</h2>
+
+            <div class="actions">
+                <a th:href="@{/attendance/add}" class="add-btn">
+                    + Add Attendance
+                </a>
+
+                <a th:href="@{/dashboard}" class="back-btn">
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Employee ID</th>
+                <th>Date</th>
+                <th>Check In</th>
+                <th>Check Out</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="a : ${attendanceList}">
+                <td th:text="${a.attendanceId}"></td>
+                <td th:text="${a.employeeId}"></td>
+                <td th:text="${a.attendanceDate}"></td>
+                <td th:text="${a.checkIn}"></td>
+                <td th:text="${a.checkOut}"></td>
+                <td th:text="${a.status}"></td>
+                <td>
+                    <a class="edit"
+                       th:href="@{/attendance/edit/{id}(id=${a.attendanceId})}">
+                        Edit
+                    </a>
+
+                    <a class="delete"
+                       th:href="@{/attendance/delete/{id}(id=${a.attendanceId})}"
+                       onclick="return confirm('Delete this attendance record?')">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(attendanceList)}">
+                <td colspan="7" class="empty">
+                    No attendance records found.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+    </div>
+</div>
+</body>
+</html>

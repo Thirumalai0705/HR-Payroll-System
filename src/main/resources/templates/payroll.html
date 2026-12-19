@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Management</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 5px 22px rgba(0,0,0,0.07);
+        }
+
+        .header {
+            background: linear-gradient(120deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 { font-size: 27px; margin-bottom: 8px; }
+        .header p { color: #dbeafe; font-size: 14px; }
+
+        .add-btn {
+            background: white;
+            color: #1e40af;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .content { padding: 28px; }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            border-radius: 10px;
+        }
+
+        .summary-card p {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h2 {
+            color: #1e40af;
+            font-size: 23px;
+        }
+
+        .table-title {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 15px 12px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        tbody tr:hover { background: #f8fafc; }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .edit-btn, .delete-btn, .payslip-btn {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .edit-btn { background: #dbeafe; color: #1d4ed8; }
+        .delete-btn { background: #fee2e2; color: #b91c1c; }
+        .payslip-btn { background: #dcfce7; color: #15803d; }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 22px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .header, .content { padding: 20px; }
+            .header h1 { font-size: 23px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Payroll Management</h1>
+            <p>Manage employee salary and monthly payroll records.</p>
+        </div>
+        <a class="add-btn" th:href="@{/payroll/add}">+ Generate Payroll</a>
+    </div>
+
+    <div class="content">
+
+        <div class="summary">
+            <div class="summary-card">
+                <p>Total Payroll Records</p>
+                <h2 th:text="${#lists.size(payrolls)}">0</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Payroll Management</p>
+                <h2>Monthly</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Salary Processing</p>
+                <h2>HR System</h2>
+            </div>
+        </div>
+
+        <div class="table-title">Payroll Records</div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Payroll ID</th>
+                    <th>Employee ID</th>
+                    <th>Month</th>
+                    <th>Basic Salary</th>
+                    <th>Allowances</th>
+                    <th>Gross Salary</th>
+                    <th>Deductions</th>
+                    <th>Net Salary</th>
+                    <th>Payment Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="p : ${payrolls}">
+                    <td th:text="${p.payrollId}"></td>
+                    <td th:text="${p.employeeId}"></td>
+                    <td th:text="${p.payrollMonth}"></td>
+                    <td th:text="${p.basicSalary}"></td>
+                    <td th:text="${p.allowances}"></td>
+                    <td th:text="${p.grossSalary}"></td>
+                    <td th:text="${p.totalDeductions}"></td>
+                    <td th:text="${p.netSalary}"></td>
+                    <td>
+                        <span class="status" th:text="${p.paymentStatus}">PENDING</span>
+                    </td>
+                    <td>
+                        <a class="edit-btn"
+                           th:href="@{/payroll/edit/{id}(id=${p.payrollId})}">Edit</a>
+
+                        <a class="payslip-btn" th:href="@{/payroll/payslip/{id}(id=${p.payrollId})}">Download PDF</a>`r`n`r`n                        <a class="delete-btn"
+                           th:href="@{/payroll/delete/{id}(id=${p.payrollId})}"
+                           onclick="return confirm('Are you sure you want to delete this payroll?')">Delete</a>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(payrolls)}">
+                    <td colspan="10" class="empty">
+                        No payroll records found. Generate your first payroll.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <a class="back-link" th:href="@{/dashboard}">Back to Dashboard</a>
+
+    </div>
+</div>
+</body>
+</html>

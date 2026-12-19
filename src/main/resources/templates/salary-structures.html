@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Structure Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 5px 22px rgba(0,0,0,0.07);
+        }
+
+        .header {
+            padding: 30px;
+            color: white;
+            background: linear-gradient(120deg, #1e3a8a, #2563eb);
+        }
+
+        .header h1 { margin: 0 0 8px; font-size: 27px; }
+        .header p { margin: 0; color: #dbeafe; font-size: 14px; }
+
+        .content { padding: 28px; }
+        .section-title { font-size: 19px; font-weight: bold; margin-bottom: 20px; }
+
+        .actions { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .primary { background: #2563eb; color: white; }
+        .secondary { background: #e2e8f0; color: #334155; }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        table { width: 100%; min-width: 850px; border-collapse: collapse; }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 15px 12px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        tbody tr:hover { background: #f8fafc; }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .header, .content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Salary Structure Management</h1>
+        <p>Manage employee salary components and effective dates.</p>
+    </div>
+
+    <div class="content">
+        <div class="section-title">Salary Structures</div>
+
+        <div class="actions">
+            <a class="btn primary" th:href="@{/salary-structures/add}">+ Add Salary Structure</a>
+            <a class="btn secondary" th:href="@{/dashboard}">Back to Dashboard</a>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Employee ID</th>
+                    <th>Basic Salary</th>
+                    <th>HRA</th>
+                    <th>DA</th>
+                    <th>Allowances</th>
+                    <th>Deductions</th>
+                    <th>Effective From</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${salaryStructures}">
+                    <td th:text="${s.salaryStructureId}"></td>
+                    <td th:text="${s.employeeId}"></td>
+                    <td th:text="${s.basicSalary}"></td>
+                    <td th:text="${s.hra}"></td>
+                    <td th:text="${s.da}"></td>
+                    <td th:text="${s.allowances}"></td>
+                    <td th:text="${s.deductions}"></td>
+                    <td th:text="${s.effectiveFrom}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(salaryStructures)}">
+                    <td colspan="8" class="empty">No salary structures found. Add your first salary structure.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

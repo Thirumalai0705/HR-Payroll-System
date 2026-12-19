@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | HR Portal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px 15px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+        }
+        h1 { color: #1e3a8a; margin-top: 0; }
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .profile-row strong { color: #475569; }
+        .profile-row span { text-align: right; }
+        a {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>My Employee Profile</h1>
+
+    <div class="profile-row">
+        <strong>Employee Code</strong>
+        <span th:text="${employee.employeeCode}"></span>
+    </div>
+    <div class="profile-row">
+        <strong>Employee Name</strong>
+        <span th:text="${employee.employeeName}"></span>
+    </div>
+    <div class="profile-row">
+        <strong>Email</strong>
+        <span th:text="${employee.email}"></span>
+    </div>
+    <div class="profile-row">
+        <strong>Phone</strong>
+        <span th:text="${employee.phone}"></span>
+    </div>
+    <div class="profile-row">
+        <strong>Designation</strong>
+        <span th:text="${employee.designation}"></span>
+    </div>
+    <div class="profile-row">
+        <strong>Department ID</strong>
+        <span th:text="${employee.departmentId}"></span>
+    </div>
+    <div class="profile-row">
+        <strong>Gender</strong>
+        <span th:text="${employee.gender}"></span>
+    </div>
+    <div class="profile-row">
+        <strong>Date of Joining</strong>
+        <span th:text="${employee.dateOfJoining}"></span>
+    </div>
+    <div class="profile-row">
+        <strong>Employment Status</strong>
+        <span th:text="${employee.employmentStatus}"></span>
+    </div>
+
+    <a th:href="@{/dashboard}">Back to Dashboard</a>
+</div>
+</body>
+</html>

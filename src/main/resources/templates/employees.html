@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #173f70, #2563a6);
+            color: white;
+            padding: 28px 32px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #dbeafe;
+            font-size: 14px;
+        }
+
+        .content {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .top-bar h2 {
+            color: #173f70;
+            font-size: 21px;
+        }
+
+        .add-btn {
+            display: inline-block;
+            background: #2563a6;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .add-btn:hover {
+            background: #173f70;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #173f70;
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .edit {
+            display: inline-block;
+            color: #2563a6;
+            background: #eff6ff;
+            padding: 7px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .delete {
+            display: inline-block;
+            color: #dc2626;
+            background: #fef2f2;
+            padding: 7px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .edit:hover, .delete:hover {
+            opacity: 0.75;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back {
+            color: #2563a6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header, .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Employee Management</h1>
+        <p>Manage employee information and records efficiently.</p>
+    </div>
+
+    <div class="content">
+
+        <div class="top-bar">
+            <h2>Employee Directory</h2>
+
+            <a th:href="@{/employees/add}" class="add-btn">
+                + Add Employee
+            </a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Employee Code</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Designation</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="emp : ${employees}">
+                    <td th:text="${emp.employeeId}"></td>
+                    <td th:text="${emp.employeeCode}"></td>
+                    <td th:text="${emp.employeeName}"></td>
+                    <td th:text="${emp.email}"></td>
+                    <td th:text="${emp.phone}"></td>
+                    <td th:text="${emp.designation}"></td>
+                    <td th:text="${emp.employmentStatus}"></td>
+
+                    <td>
+                        <a class="edit"
+                           th:href="@{/employees/edit/{id}(id=${emp.employeeId})}">
+                            Edit
+                        </a>
+
+                        <a class="delete"
+                           th:href="@{/employees/delete/{id}(id=${emp.employeeId})}"
+                           onclick="return confirm('Delete this employee?')">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(employees)}">
+                    <td colspan="8" class="empty">No employees found.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="footer">
+            <a th:href="@{/dashboard}" class="back">
+                ← Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

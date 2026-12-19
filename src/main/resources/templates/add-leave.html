@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply Leave | HR Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: auto;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 5px 22px rgba(0,0,0,0.07);
+        }
+
+        .header {
+            padding: 28px 32px;
+            background: linear-gradient(120deg, #1e3a8a, #2563eb);
+            color: white;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-size: 26px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #dbeafe;
+            font-size: 14px;
+        }
+
+        .form-content { padding: 30px 32px; }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 22px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .date-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        button, .back-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+        }
+
+        button:hover { background: #1d4ed8; }
+
+        .back-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        @media (max-width: 550px) {
+            .header, .form-content { padding: 22px; }
+            .date-row { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Apply for Leave</h1>
+        <p>Submit your leave application with the required details.</p>
+    </div>
+
+    <div class="form-content">
+        <div class="section-title">Leave Application Details</div>
+
+        <form th:action="@{/leaves/save}"
+              th:object="${leaveRequest}" method="post">
+
+            <div class="form-group" th:if="${isAdmin}">
+                <label>Employee</label>
+                <select th:field="*{employeeId}" required>
+                    <option value="">Select Employee</option>
+                    <option th:each="emp : ${employees}"
+                            th:value="${emp.employeeId}"
+                            th:text="${emp.employeeCode + ' - ' + emp.employeeName}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group" th:unless="${isAdmin}">
+                <label>Employee ID</label>
+                <input type="text"
+                       th:value="${employee.employeeCode + ' - ' + employee.employeeName}"
+                       readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Leave Type</label>
+                <select th:field="*{leaveType}" required>
+                    <option value="">Select Leave Type</option>
+                    <option value="CASUAL">Casual Leave</option>
+                    <option value="SICK">Sick Leave</option>
+                    <option value="EARNED">Earned Leave</option>
+                    <option value="OTHER">Other</option>
+                </select>
+            </div>
+
+            <div class="date-row">
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" th:field="*{startDate}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="date" th:field="*{endDate}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Reason</label>
+                <textarea th:field="*{reason}" rows="4"
+                          placeholder="Enter leave reason"></textarea>
+            </div>
+
+            <div class="buttons">
+                <button type="submit">Submit Leave Request</button>
+                <a class="back-btn" th:href="@{/leaves}">Back to Leave Management</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

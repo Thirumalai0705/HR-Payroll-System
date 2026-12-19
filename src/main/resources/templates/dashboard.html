@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS | Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #202b45;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 255px;
+            background: #111b35;
+            color: white;
+            padding: 28px 18px;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            padding: 8px 12px 35px;
+            letter-spacing: .5px;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .nav-label {
+            color: #8491ad;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 10px 13px;
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 13px;
+            margin: 5px 0;
+            border-radius: 9px;
+            color: #c2cbe0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: .25s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: #263b67;
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .nav-icon {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            background: #263553;
+            border-radius: 7px;
+            font-size: 11px;
+            color: #93c5fd;
+            font-weight: 800;
+        }
+
+        .main {
+            margin-left: 255px;
+            width: calc(100% - 255px);
+        }
+
+        .topbar {
+            height: 76px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 38px;
+            border-bottom: 1px solid #e9edf5;
+        }
+
+        .topbar h2 {
+            font-size: 18px;
+            color: #263451;
+        }
+
+        .admin-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .admin-avatar {
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #e5edff;
+            color: #315bd5;
+            font-weight: 800;
+        }
+
+        .admin-info strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .admin-info small {
+            color: #8993a8;
+            font-size: 11px;
+        }
+
+        .content {
+            padding: 35px 38px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .welcome {
+            background: linear-gradient(115deg, #243e79, #456fe0);
+            color: white;
+            padding: 36px;
+            border-radius: 17px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(48, 81, 169, .18);
+        }
+
+        .welcome:after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 35px solid rgba(255,255,255,.08);
+            border-radius: 50%;
+            right: 55px;
+            top: -100px;
+        }
+
+        .welcome small {
+            color: #cbdcff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .welcome h1 {
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .welcome p {
+            color: #e0eaff;
+            font-size: 14px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 20px;
+        }
+
+        .section-heading span {
+            color: #8993a8;
+            font-size: 12px;
+        }
+
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background: white;
+            border: 1px solid #e9edf5;
+            border-radius: 14px;
+            padding: 24px;
+            min-height: 185px;
+            text-decoration: none;
+            color: #202b45;
+            transition: .25s ease;
+            position: relative;
+        }
+
+        .module-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 13px 28px rgba(29, 49, 91, .10);
+            border-color: #cbd8fa;
+        }
+
+        .module-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .blue { background: #e8efff; color: #315bd5; }
+        .green { background: #e2f8ee; color: #159765; }
+        .orange { background: #fff0df; color: #d97706; }
+        .purple { background: #f1eaff; color: #8152d6; }
+        .pink { background: #ffe9f1; color: #d94b82; }
+
+        .module-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .module-card p {
+            color: #8993a8;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .arrow {
+            position: absolute;
+            right: 22px;
+            bottom: 20px;
+            color: #8b9bc1;
+            font-size: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #9aa4b8;
+            padding: 35px 10px 15px;
+            font-size: 12px;
+        }
+
+        .logout-btn {
+            border: 0;
+            background: #fff0f0;
+            color: #d34d5a;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .logout-btn:hover {
+            background: #ffe0e0;
+        }
+
+        @media(max-width: 1000px) {
+            .modules {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 75px;
+                padding: 20px 9px;
+            }
+
+            .brand {
+                font-size: 15px;
+                padding: 8px 5px 30px;
+                text-align: center;
+            }
+
+            .brand-text, .nav-label, .nav-link .nav-text {
+                display: none;
+            }
+
+            .nav-link {
+                justify-content: center;
+                padding: 12px 5px;
+            }
+
+            .main {
+                margin-left: 75px;
+                width: calc(100% - 75px);
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .content {
+                padding: 20px 14px;
+            }
+
+            .welcome {
+                padding: 25px 20px;
+            }
+
+            .welcome h1 {
+                font-size: 22px;
+            }
+
+            .modules {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">HR<span>MS</span></div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-link active" th:href="@{/dashboard}">
+            <span class="nav-icon">DB</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a class="nav-link" th:if="${isAdmin}" th:href="@{/employees}">
+            <span class="nav-icon">EM</span>
+            <span class="nav-text">Employees</span>
+        </a>
+
+        <a class="nav-link" th:href="@{/attendance}">
+            <span class="nav-icon">AT</span>
+            <span class="nav-text">Attendance</span>
+        </a>
+
+        <a class="nav-link" th:href="@{/leaves}">
+            <span class="nav-icon">LV</span>
+            <span class="nav-text">Leave Management</span>
+        </a>
+
+        <a class="nav-link" th:unless="${isAdmin}" th:href="@{/employees/my-profile}"><span class="nav-icon">MP</span><span class="nav-text">My Profile</span></a>
+<div class="nav-label">PAYROLL</div>
+
+        <a class="nav-link" th:if="${isAdmin}" th:href="@{/salary-structures}">
+            <span class="nav-icon">SS</span>
+            <span class="nav-text">Salary Structure</span>
+        </a>
+
+        <a class="nav-link" th:if="${isAdmin}" th:href="@{/payroll}">
+            <span class="nav-icon">PR</span>
+            <span class="nav-text">Payroll</span>
+        </a>
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <h2 th:text="${isAdmin ? 'Admin Dashboard' : 'Employee Dashboard'}">Dashboard</h2>
+
+            <div class="admin-area">
+                <div class="admin-avatar">A</div>
+                <div class="admin-info">
+                    <strong th:text="${username}">User</strong>
+                    <small th:text="${isAdmin ? 'System Admin' : 'Employee'}">User Role</small>
+                </div>
+
+                <form th:action="@{/logout}" method="post">
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+                    <button class="logout-btn" type="submit">Logout</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <section class="welcome">
+                <small>HUMAN RESOURCE MANAGEMENT SYSTEM</small>
+                <h1 th:text="${isAdmin ? 'Welcome back, Admin!' : 'Welcome to Your Employee Portal!'}">Welcome!</h1>
+                <p th:text="${isAdmin ? 'Manage your workforce, attendance, leave requests and payroll operations from one place.' : 'View your profile, attendance records and leave applications from one place.'}">Welcome to HRMS.</p>
+            </section>
+
+            <div class="section-heading">
+                <h2 th:text="${isAdmin ? 'Management Modules' : 'My Services'}">Modules</h2>
+                <span>Choose a module to get started</span>
+            </div>
+
+            <div class="modules">
+                <a class="module-card" th:unless="${isAdmin}" th:href="@{/employees/my-profile}">
+                    <div class="module-icon blue">MP</div>
+                    <h3>My Profile</h3>
+                    <p>View your personal and employment details.</p>
+                    <span class="arrow">→</span>
+                </a>
+
+                <a class="module-card" th:unless="${isAdmin}" th:href="@{/attendance}">
+                    <div class="module-icon green">AT</div>
+                    <h3>My Attendance</h3>
+                    <p>View your own attendance records.</p>
+                    <span class="arrow">→</span>
+                </a>
+
+                <a class="module-card" th:unless="${isAdmin}" th:href="@{/leaves}">
+                    <div class="module-icon orange">LV</div>
+                    <h3>My Leave Requests</h3>
+                    <p>Apply for leave and view your leave status.</p>
+                    <span class="arrow">→</span>
+                </a>
+
+
+                <a class="module-card" th:unless="${isAdmin}" th:href="@{/payroll/my-payslips}">
+                    <div class="module-icon pink">PS</div>
+                    <h3>My Payslips</h3>
+                    <p>View your monthly salary details and download payslip PDFs.</p>
+                    <span class="arrow">→</span>
+                </a>
+                <a class="module-card" th:if="${isAdmin}" th:href="@{/employees}">
+                    <div class="module-icon blue">EM</div>
+                    <h3>Employee Management</h3>
+                    <p>Add, view, edit and manage employee information and records.</p>
+                    <span class="arrow">→</span>
+                </a>
+
+                <a class="module-card" th:if="${isAdmin}" th:href="@{/attendance}">
+                    <div class="module-icon green">AT</div>
+                    <h3>Attendance Management</h3>
+                    <p>Monitor employee attendance, working hours and daily records.</p>
+                    <span class="arrow">→</span>
+                </a>
+
+                <a class="module-card" th:if="${isAdmin}" th:href="@{/leaves}">
+                    <div class="module-icon orange">LV</div>
+                    <h3>Leave Management</h3>
+                    <p>Manage employee leave applications, approvals and rejections.</p>
+                    <span class="arrow">→</span>
+                </a>
+
+                <a class="module-card" th:if="${isAdmin}" th:href="@{/salary-structures}">
+                    <div class="module-icon purple">SS</div>
+                    <h3>Salary Structure</h3>
+                    <p>Configure employee basic salary, allowances and deductions.</p>
+                    <span class="arrow">→</span>
+                </a>
+
+                <a class="module-card" th:if="${isAdmin}" th:href="@{/payroll}">
+                    <div class="module-icon pink">PR</div>
+                    <h3>Payroll Management</h3>
+                    <p>Generate monthly payroll, manage payments and download payslips.</p>
+                    <span class="arrow">→</span>
+                </a>
+
+            </div>
+
+            <footer class="footer">
+                HRMS Admin Portal | Human Resource & Payroll Management System
+            </footer>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

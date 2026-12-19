@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Details</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .header {
+            background: linear-gradient(120deg, #173f70, #2563a6);
+            color: white;
+            padding: 28px 35px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #dbeafe;
+            font-size: 14px;
+        }
+
+        .form-content {
+            padding: 32px 35px;
+        }
+
+        .section-title {
+            color: #173f70;
+            font-size: 18px;
+            margin-bottom: 22px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563a6;
+            box-shadow: 0 0 0 3px rgba(37,99,166,0.1);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button, .back {
+            flex: 1;
+            padding: 14px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        button {
+            background: #2563a6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #173f70;
+        }
+
+        .back {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .back:hover {
+            background: #cbd5e1;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header, .form-content {
+                padding: 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Attendance Details</h1>
+        <p>Record employee attendance and working hours.</p>
+    </div>
+
+    <div class="form-content">
+
+        <h2 class="section-title">Attendance Information</h2>
+
+        <form th:action="@{/attendance/save}"
+              th:object="${attendance}"
+              method="post">
+
+            <input type="hidden" th:field="*{attendanceId}">
+
+            <div class="form-grid">
+
+                <div class="field full-width">
+                    <label>Employee *</label>
+                    <select th:field="*{employeeId}" required>
+                        <option value="">Select Employee</option>
+                        <option th:each="emp : ${employees}"
+                                th:value="${emp.employeeId}"
+                                th:text="${emp.employeeCode + ' - ' + emp.employeeName}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field full-width">
+                    <label>Attendance Date *</label>
+                    <input type="date" th:field="*{attendanceDate}" required>
+                </div>
+
+                <div class="field">
+                    <label>Check In</label>
+                    <input type="time" th:field="*{checkIn}">
+                </div>
+
+                <div class="field">
+                    <label>Check Out</label>
+                    <input type="time" th:field="*{checkOut}">
+                </div>
+
+                <div class="field full-width">
+                    <label>Status *</label>
+                    <select th:field="*{status}" required>
+                        <option value="">Select Status</option>
+                        <option value="PRESENT">Present</option>
+                        <option value="ABSENT">Absent</option>
+                        <option value="HALF DAY">Half Day</option>
+                        <option value="LEAVE">Leave</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button type="submit">Save Attendance</button>
+
+                <a th:href="@{/attendance}" class="back">
+                    Back to Attendance
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>

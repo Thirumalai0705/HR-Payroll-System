@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Payslips - HRMS</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 30px;
+            color: #263248;
+        }
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        }
+        h2 { margin-top: 0; color: #243b64; }
+        .top-links { margin-bottom: 22px; }
+        a { text-decoration: none; }
+        .back {
+            color: #315b9b;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e5e9f0;
+            text-align: left;
+            white-space: nowrap;
+        }
+        th {
+            background: #edf2fa;
+            color: #263d63;
+        }
+        .download {
+            background: #2459a6;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: #777;
+        }
+        .table-wrap { overflow-x: auto; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="top-links">
+        <a class="back" th:href="@{/dashboard}">← Back to Dashboard</a>
+    </div>
+
+    <h2>My Payslips</h2>
+    <p>View your monthly salary details and download your payslips.</p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Payroll ID</th>
+                <th>Month</th>
+                <th>Basic Salary</th>
+                <th>Allowances</th>
+                <th>Overtime</th>
+                <th>Gross Salary</th>
+                <th>Deductions</th>
+                <th>Net Salary</th>
+                <th>Payment Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="payroll : ${payrolls}">
+                <td th:text="${payroll.payrollId}"></td>
+                <td th:text="${payroll.payrollMonth}"></td>
+                <td th:text="${payroll.basicSalary}"></td>
+                <td th:text="${payroll.allowances}"></td>
+                <td th:text="${payroll.overtimeAmount}"></td>
+                <td th:text="${payroll.grossSalary}"></td>
+                <td th:text="${payroll.totalDeductions}"></td>
+                <td th:text="${payroll.netSalary}"></td>
+                <td th:text="${payroll.paymentStatus}"></td>
+                <td>
+                    <a class="download"
+                       th:href="@{/payroll/payslip/{id}(id=${payroll.payrollId})}">
+                        Download PDF
+                    </a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(payrolls)}">
+                <td colspan="10" class="empty">No payslips available yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

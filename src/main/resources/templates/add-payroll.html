@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Payroll</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+
+        body { background: #f3f5fb; padding: 35px 18px; color: #263248; }
+
+        .container { max-width: 900px; margin: auto; }
+
+        .heading { margin-bottom: 25px; }
+        .heading h1 { font-size: 28px; color: #1e293b; }
+        .heading p { color: #718096; margin-top: 8px; }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin: 15px 0 20px;
+            color: #4f46e5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #dbe1ea;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+        }
+
+        input[readonly] { background: #f1f5f9; }
+
+        .full-width { grid-column: 1 / -1; }
+
+        .calculation-note {
+            background: #eef2ff;
+            color: #4338ca;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 22px;
+            line-height: 1.6;
+        }
+
+        .buttons { display: flex; gap: 12px; margin-top: 28px; }
+
+        button {
+            border: none;
+            background: #4f46e5;
+            color: white;
+            padding: 13px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #3730a3; }
+
+        .back-btn {
+            text-decoration: none;
+            color: #475569;
+            padding: 13px 20px;
+            border: 1px solid #dbe1ea;
+            border-radius: 8px;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-card { padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="heading">
+        <h1>Generate Payroll</h1>
+        <p>Select an employee and salary structure to calculate monthly salary.</p>
+    </div>
+
+    <div class="form-card">
+
+        <form th:action="@{/payroll/save}" th:object="${payroll}" method="post">
+            <input type="hidden" th:field="*{payrollId}">
+
+            <h3 class="section-title">Employee Details</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Employee *</label>
+                    <select th:field="*{employeeId}" id="employeeId" required>
+                        <option value="">Select Employee</option>
+                        <option th:each="emp : ${employees}"
+                                th:value="${emp.employeeId}"
+                                th:text="${emp.employeeName}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Salary Structure *</label>
+                    <select th:field="*{salaryStructureId}" id="salaryStructureId" required>
+                        <option value="">Select Salary Structure</option>
+                        <option th:each="s : ${salaryStructures}"
+                                th:value="${s.salaryStructureId}"
+                                th:attr="data-employee-id=${s.employeeId},
+                                         data-basic=${s.basicSalary},
+                                         data-hra=${s.hra},
+                                         data-da=${s.da},
+                                         data-allowances=${s.allowances},
+                                         data-other=${s.otherAllowances},
+                                         data-deductions=${s.deductions}"
+                                th:text="${'Structure #' + s.salaryStructureId + ' - Employee #' + s.employeeId}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Payroll Month *</label>
+                    <input type="month" th:field="*{payrollMonth}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Working Days</label>
+                    <input type="number" th:field="*{workingDays}" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Present Days</label>
+                    <input type="number" step="0.01" th:field="*{presentDays}" min="0">
+                </div>
+
+            </div>
+
+            <h3 class="section-title">Salary Details</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Basic Salary</label>
+                    <input type="number" step="0.01" th:field="*{basicSalary}" id="basicSalary" readonly required>
+                </div>
+
+                <div class="form-group">
+                    <label>Allowances (HRA + DA + Others)</label>
+                    <input type="number" step="0.01" th:field="*{allowances}" id="allowances" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Overtime Amount</label>
+                    <input type="number" step="0.01" th:field="*{overtimeAmount}" id="overtimeAmount" min="0" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Gross Salary</label>
+                    <input type="number" step="0.01" th:field="*{grossSalary}" id="grossSalary" readonly required>
+                </div>
+
+                <div class="form-group">
+                    <label>Deductions</label>
+                    <input type="number" step="0.01" th:field="*{deductions}" id="deductions" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Total Deductions</label>
+                    <input type="number" step="0.01" th:field="*{totalDeductions}" id="totalDeductions" readonly required>
+                </div>
+
+                <div class="form-group">
+                    <label>Net Salary</label>
+                    <input type="number" step="0.01" th:field="*{netSalary}" id="netSalary" readonly required>
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Status</label>
+                    <select th:field="*{paymentStatus}">
+                        <option value="PENDING">PENDING</option>
+                        <option value="PAID">PAID</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Approval Status</label>
+                    <select th:field="*{approvalStatus}">
+                        <option value="PENDING">PENDING</option>
+                        <option value="APPROVED">APPROVED</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="calculation-note">
+                Salary values are filled from the selected salary structure.
+                Gross Salary = Basic Salary + Allowances + Overtime.
+                Net Salary = Gross Salary - Total Deductions.
+            </div>
+
+            <div class="buttons">
+                <button type="submit">Save Payroll</button>
+                <a class="back-btn" th:href="@{/payroll}">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    const employeeSelect = document.getElementById('employeeId');
+    const structureSelect = document.getElementById('salaryStructureId');
+
+    const basicInput = document.getElementById('basicSalary');
+    const allowancesInput = document.getElementById('allowances');
+    const overtimeInput = document.getElementById('overtimeAmount');
+    const grossInput = document.getElementById('grossSalary');
+    const deductionsInput = document.getElementById('deductions');
+    const totalDeductionsInput = document.getElementById('totalDeductions');
+    const netInput = document.getElementById('netSalary');
+
+    function calculateSalary() {
+        const basic = Number(basicInput.value) || 0;
+        const allowances = Number(allowancesInput.value) || 0;
+        const overtime = Number(overtimeInput.value) || 0;
+        const deductions = Number(deductionsInput.value) || 0;
+
+        const gross = basic + allowances + overtime;
+        const net = gross - deductions;
+
+        grossInput.value = gross.toFixed(2);
+        totalDeductionsInput.value = deductions.toFixed(2);
+        netInput.value = net.toFixed(2);
+    }
+
+    function filterStructures() {
+        const employeeId = employeeSelect.value;
+
+        structureSelect.value = '';
+
+        Array.from(structureSelect.options).forEach(option => {
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            option.hidden = option.dataset.employeeId !== employeeId;
+        });
+
+        basicInput.value = '';
+        allowancesInput.value = '';
+        deductionsInput.value = '';
+        overtimeInput.value = '0';
+        calculateSalary();
+    }
+
+    function loadSalaryStructure() {
+        const selected = structureSelect.selectedOptions[0];
+
+        if (!selected || !selected.value) {
+            return;
+        }
+
+        if (selected.dataset.employeeId !== employeeSelect.value) {
+            alert('Please select a salary structure for the chosen employee.');
+            structureSelect.value = '';
+            return;
+        }
+
+        const basic = Number(selected.dataset.basic) || 0;
+        const hra = Number(selected.dataset.hra) || 0;
+        const da = Number(selected.dataset.da) || 0;
+        const allowances = Number(selected.dataset.allowances) || 0;
+        const other = Number(selected.dataset.other) || 0;
+        const deductions = Number(selected.dataset.deductions) || 0;
+
+        basicInput.value = basic.toFixed(2);
+        allowancesInput.value = (hra + da + allowances + other).toFixed(2);
+        deductionsInput.value = deductions.toFixed(2);
+
+        calculateSalary();
+    }
+
+    employeeSelect.addEventListener('change', filterStructures);
+    structureSelect.addEventListener('change', loadSalaryStructure);
+    overtimeInput.addEventListener('input', calculateSalary);
+</script>
+
+</body>
+</html>

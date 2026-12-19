@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Salary Structure | HR Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 5px 22px rgba(0,0,0,0.07);
+        }
+
+        .header {
+            padding: 28px 32px;
+            color: white;
+            background: linear-gradient(120deg, #1e3a8a, #2563eb);
+        }
+
+        .header h1 { margin: 0 0 8px; font-size: 26px; }
+        .header p { margin: 0; color: #dbeafe; font-size: 14px; }
+
+        .form-content { padding: 30px 32px; }
+        .section-title { font-size: 18px; font-weight: bold; margin-bottom: 22px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group { margin-bottom: 4px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        button, .back-btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button { background: #2563eb; color: white; }
+        button:hover { background: #1d4ed8; }
+        .back-btn { background: #e2e8f0; color: #334155; }
+
+        @media (max-width: 600px) {
+            .header, .form-content { padding: 22px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>Add New Salary Structure</h1>
+        <p>Configure employee salary components and effective dates.</p>
+    </div>
+
+    <div class="form-content">
+        <div class="section-title">Salary Details</div>
+
+        <form th:action="@{/salary-structures/save}"
+              th:object="${salaryStructure}" method="post">
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label>Employee</label>
+                    <select th:field="*{employeeId}" required>
+                        <option value="">Select Employee</option>
+                        <option th:each="emp : ${employees}"
+                                th:value="${emp.employeeId}"
+                                th:text="${emp.employeeName}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Basic Salary</label>
+                    <input type="number" step="0.01"
+                           th:field="*{basicSalary}" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>HRA</label>
+                    <input type="number" step="0.01"
+                           th:field="*{hra}" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>DA</label>
+                    <input type="number" step="0.01"
+                           th:field="*{da}" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Allowances</label>
+                    <input type="number" step="0.01"
+                           th:field="*{allowances}" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Other Allowances</label>
+                    <input type="number" step="0.01"
+                           th:field="*{otherAllowances}" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Deductions</label>
+                    <input type="number" step="0.01"
+                           th:field="*{deductions}" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Effective From</label>
+                    <input type="date" th:field="*{effectiveFrom}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Effective To</label>
+                    <input type="date" th:field="*{effectiveTo}">
+                </div>
+
+            </div>
+
+            <div class="buttons">
+                <button type="submit">Save Salary Structure</button>
+                <a class="back-btn" th:href="@{/salary-structures}">
+                    Back to Salary Structures
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
